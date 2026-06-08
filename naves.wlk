@@ -3,7 +3,10 @@ class NaveBaliza {
     var direccion = 0
     var colorDeBaliza = "Negro"
     var combustible = 0
+    var elColorFueCambiado = false
     
+    method estaDeRelajo() = self.estaTranquila() and not elColorFueCambiado
+    method estaTranquila() = combustible >= 4000 and velocidad <= 12000 and colorDeBaliza != "Rojo"
     method prepararViaje() {
         self.cambiarColorDeBaliza("Verde")
         self.ponerseParaleloAlSol()
@@ -33,12 +36,23 @@ class NaveBaliza {
     }
     method cambiarColorDeBaliza(colorNuevo) {
         colorDeBaliza = colorNuevo
+        elColorFueCambiado = true
     }
     method cargarCombustible(cantidad) {
         combustible += cantidad
     }
     method descargarCombustible(cantidad) {
         combustible = (combustible - cantidad).max(0)
+    }
+    method recibirAmenaza() {
+        self.escapar()
+        self.avisar()
+    }
+    method escapar() {
+        self.irHaciaElSol()
+    }
+    method avisar() {
+        self.cambiarColorDeBaliza("Rojo")
     }
 }
 
@@ -50,6 +64,8 @@ class NavePasajeros {
     var racionesDeBebida = 0
     var combustible = 0
     
+    method estaDeRelajo() = racionesDeComida >= 50
+    method estaTranquila() = combustible >= 4000 and velocidad <= 12000
     method prepararViaje() {
         self.cargarComida(4 * pasajeros)
         self.cargarBebida(6 * pasajeros)
@@ -96,6 +112,17 @@ class NavePasajeros {
     method descargarCombustible(cantidad) {
         combustible = (combustible - cantidad).max(0)
     }
+    method recibirAmenaza() {
+        self.escapar()
+        self.avisar()
+    }
+    method escapar() {
+        self.acelerar(velocidad * 2)
+    }
+    method avisar() {
+        self.descargarComida(pasajeros * 1)
+        self.descargarBebida(pasajeros * 2)
+    }
 }
 
 class NaveCombate {
@@ -106,6 +133,8 @@ class NaveCombate {
     const mensajes = []
     var combustible = 0
     
+    method estaDeRelajo() = self.estaTranquila()
+    method estaTranquila() = combustible >= 4000 and velocidad <= 12000 and !misilesDesplegados
     method prepararViaje() {
         self.ponerseVisible()
         self.replegarMisiles()
@@ -160,5 +189,36 @@ class NaveCombate {
     }
     method descargarCombustible(cantidad) {
         combustible = (combustible - cantidad).max(0)
+    }
+    method recibirAmenaza() {
+        self.escapar()
+        self.avisar()
+    }
+    method escapar() {
+        self.acercarseUnPocoAlSol()
+        self.acercarseUnPocoAlSol()
+    }
+    method avisar() {
+        self.emitirMensaje("Amenaza Recibida")
+    }
+}
+
+class NaveHospital inherits NavePasajeros {
+    var property losQuirofanosEstanPreparados
+
+    override method estaTranquila() = super() and not losQuirofanosEstanPreparados
+    method losQuirofanosEstanPreparados() = losQuirofanosEstanPreparados
+    override method recibirAmenaza() {
+        super()
+        losQuirofanosEstanPreparados = true 
+    }
+}
+
+class NaveCombateSigilosa inherits NaveCombate {
+    override method estaTranquila() = super() and esVisible
+    override method recibirAmenaza() {
+        super()
+        self.desplegarMisiles()
+        self.ponerseInvisible()
     }
 }
